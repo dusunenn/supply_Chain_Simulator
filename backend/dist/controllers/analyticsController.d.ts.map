@@ -1,0 +1,1 @@
+{"version":3,"file":"analyticsController.d.ts","sourceRoot":"","sources":["../../src/controllers/analyticsController.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,OAAO,EAAE,QAAQ,EAAE,MAAM,SAAS,CAAC;AAQ5C,eAAO,MAAM,mBAAmB;2BACD,OAAO,OAAO,QAAQ;6BAUpB,OAAO,OAAO,QAAQ;+BAUpB,OAAO,OAAO,QAAQ;wBAc7B,OAAO,OAAO,QAAQ;6BAUjB,OAAO,OAAO,QAAQ;6BAUtB,OAAO,OAAO,QAAQ;CAUtD,CAAC"}

@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum NodeType {
+  SUPPLIER
+  WAREHOUSE
+  FACTORY
+  CUSTOMER
+}
+
+enum TransportType {
+  TRUCK
+  SHIP
+  AIR
+  RAIL
+}
+
+enum ShipmentStatus {
+  PENDING
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+model Node {
+  id        String   @id @default(cuid())
+  type      NodeType
+  name      String
+  metadata  Json?
+  positionX Float    @default(0)
+  positionY Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outgoingEdges Edge[]      @relation("SourceNode")
+  incomingEdges Edge[]      @relation("TargetNode")
+  inventory     Inventory[]
+
+  @@map("nodes")
+}
+
+model Edge {
+  id            String        @id @default(cuid())
+  sourceId      String
+  targetId      String
+  transportType TransportType @default(TRUCK)
+  leadTime      Int           @default(1) // in days
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  source    Node       @relation("SourceNode", fields: [sourceId], references: [id], onDelete: Cascade)
+  target    Node       @relation("TargetNode", fields: [targetId], references: [id], onDelete: Cascade)
+  shipments Shipment[]
+
+  @@map("edges")
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  name      String
+  sku       String   @unique
+  unit      String   @default("piece")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parentBomItems BomItem[]   @relation("ParentProduct")
+  childBomItems  BomItem[]   @relation("ChildProduct")
+  inventory      Inventory[]
+  shipments      Shipment[]
+
+  @@map("products")
+}
+
+model BomItem {
+  id              String   @id @default(cuid())
+  parentProductId String
+  childProductId  String
+  quantity        Float    @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  parentProduct Product @relation("ParentProduct", fields: [parentProductId], references: [id], onDelete: Cascade)
+  childProduct  Product @relation("ChildProduct", fields: [childProductId], references: [id], onDelete: Cascade)
+
+  @@unique([parentProductId, childProductId])
+  @@map("bom_items")
+}
+
+model Inventory {
+  id        String   @id @default(cuid())
+  nodeId    String
+  productId String
+  quantity  Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  node    Node    @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([nodeId, productId])
+  @@map("inventory")
+}
+
+model Shipment {
+  id        String         @id @default(cuid())
+  edgeId    String
+  productId String
+  quantity  Float
+  status    ShipmentStatus @default(PENDING)
+  shippedAt DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  edge    Edge    @relation(fields: [edgeId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("shipments")
+}
